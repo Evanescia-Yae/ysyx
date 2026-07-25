@@ -97,4 +97,65 @@
     ```
   
 ## Lecture2
+### 参数与 Globs
+1. 可创建名称为`-file`的文件，可用`rm ./-file`将它删除
 
+2. `ls -lh --sort=time --color`
+
+3. 前者字符串不用`''`包裹，后者则需要
+
+### 环境变量
+1. 函数如下：
+    ```bash
+    marco() {
+        hiraishin=$(pwd)
+    }
+    polo() {
+        cd $hiraishin
+    }
+    ```
+
+### 返回码
+1. 脚本如下：
+    ```bash
+    #!/bin/bash
+
+    count=0
+    status=0
+    while true; do
+        bash ./return_code.sh >return_code_stdout 2>return_code_stderr
+        status=$?
+        count=$((count + 1))
+        if [[ status -ne 0 ]]; then
+            break
+        fi
+    done
+
+    echo "失败了$count次"
+    ```
+    
+### 信号与任务控制
+1. 用到的命令：
+    - `pgrep -af "sleep 10000"`
+    - `pkill -f "sleep 10000"`
+
+2. `wait $(sleep 60 | awk '{print $2}') && ls`
+
+    函数如下：
+    ```bash
+    pidwait() {
+        while kill -0 $1; do
+            sleep 1
+        done
+        echo "进程结束"
+    }
+    ```
+    
+### 文件与权限
+1. 函数如下：
+    ```bash
+    #!/bin/bash
+    sortbytime() {
+        fd . "$1" --type file | xargs ls -l --time-style="+%Y-%m-%d %H:%M" --sort=time | awk '{print $6, $7, $8}'
+    }
+    ```
