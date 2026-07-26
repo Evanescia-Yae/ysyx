@@ -159,3 +159,24 @@
         fd . "$1" --type file | xargs ls -l --time-style="+%Y-%m-%d %H:%M" --sort=time | awk '{print $6, $7, $8}'
     }
     ```
+
+### Aliases 与 Dotfiles
+1. `alias dc="cd"`
+
+2. 运行结果：
+    ```fish
+    ❯ history | awk '{print $3, $4}' | sort | uniq -c | sort -n | tail -n 10
+      9 find ~
+     10 git add
+     10 git config
+     10 journalctl -k
+     12
+     12 find -type
+     14 curl -s
+     15 history |
+     18 git commit
+     32 paru -S
+    ```
+    似乎没有必要加`alias`，没有用到很多很复杂的命令，`git`的`alias`在`.gitconfig`中配置了
+
+3. GitHub仓库链接：[dotfiles](https://github.com/Evanescia-Yae/dotfiles)
