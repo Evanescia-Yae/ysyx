@@ -8,7 +8,7 @@ int main(int argc, char *argv[])
     printf("You have %d bugs at the imaginary rate of %f.\n",
             bugs, bug_rate);
 
-    unsigned long universe_of_defects = 1000900000UL * 9024000UL * 902400000UL * 9024000000000000000UL;
+    unsigned long universe_of_defects = 1000900000UL * 9024000UL * 902400000UL * 90240000000000UL;
     printf("The entire universe has %lu bugs.\n",
             universe_of_defects);
 

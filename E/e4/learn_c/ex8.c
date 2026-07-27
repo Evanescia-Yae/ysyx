@@ -18,7 +18,7 @@ int main(int argc, char *argv[])
     printf("The number of ints in areas: %ld\n",
             sizeof(areas) / sizeof(int));
     printf("The first area is %d, the 2nd %d.\n",
-            areas[10], areas[1]);
+            areas[1], areas[1]);
 
     printf("The size of a char: %ld\n", sizeof(char));
     printf("The size of name (char[]): %ld\n",
