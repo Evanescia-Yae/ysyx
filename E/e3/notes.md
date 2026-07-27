@@ -180,3 +180,15 @@
     似乎没有必要加`alias`，没有用到很多很复杂的命令，`git`的`alias`在`.gitconfig`中配置了
 
 3. GitHub仓库链接：[dotfiles](https://github.com/Evanescia-Yae/dotfiles)
+
+### ssh
+步骤如下：
+
+1. 使用`vmm + qemu/kvm`安装`debian13`虚拟机，网卡配置使用NAT模式，在安装`debian13`时要勾选`install openssh server`
+2. 进入虚拟机用`ip addr`查看ip，并填入宿主机的`.ssh/config`文件中，用户名与虚拟机中用户名对应
+3. 运行`ssh-copy-id vm`把ssh公钥复制到虚拟机中，期间要输入虚拟机的密码
+4. 现在即可在宿主机用`ssh username@ip`通过ssh连接到虚拟机，若虚拟机用`python3 -m http.server 8888`运行http服务器，在宿主机可访问`localhost:9999`查看虚拟机上文件，因为ssh配置中设置了端口转发
+5. 通过修改虚拟机中`etc/ssh/sshd_config`文件，禁用密码认证与root登录并重启`ssh`服务后，再次使用`ssh`登录就不需要输入密码了
+6. 尝试了`mosh`，需要在虚拟机与宿主机都安装`mosh`，然后通过`mosh username@ip`连接，测试断开虚拟机的网卡连接，宿主机会看到提示已掉线，如果恢复网卡连接，会话并不会中断，也不需要重新建立ssh连接
+
+回答问题：`-f`参数的作用是让`ssh`在进行身份验证与连接建立之后转入后台运行，释放当前终端；`-N`的作用是不执行远程命令，只用于端口转发。两者结合起来可以实现后台端口的加密转发。`ssh -f -N -L 13306:192.168.1.100:3306 username@jump-domain`这行命令会将本地的`13306`端口映射到内网的`192.168.1.100:3306`，其中`username@jump-domain`作为跳板来转发流量
