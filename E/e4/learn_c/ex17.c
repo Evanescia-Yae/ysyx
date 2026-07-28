@@ -10,12 +10,14 @@
 struct Address {
   int id;
   int set;
-  char name[MAX_DATA];
-  char email[MAX_DATA];
+  char *name;
+  char *email;
 };
 
 struct Database {
-  struct Address rows[MAX_ROWS];
+  int max_data;
+  int max_rows;
+  struct Address *rows;
 };
 
 struct Connection {
@@ -40,12 +42,47 @@ void Address_print(struct Address *addr) {
 }
 
 void Database_load(struct Connection *conn) {
-  int rc = fread(conn->db, sizeof(struct Database), 1, conn->file);
+  struct Database *db = conn->db;
+
+  int rc = fread(&db->max_data, sizeof(int), 1, conn->file);
   if (rc != 1)
-    die(conn, "Failed to load database.");
+    die(conn, "Failed to load max_data.");
+
+  rc = fread(&db->max_rows, sizeof(int), 1, conn->file);
+  if (rc != 1)
+    die(conn, "Failed to load max_rows.");
+
+  db->rows = malloc(sizeof(struct Address) * db->max_rows);
+  if (!db->rows)
+    die(conn, "Memory error for rows.");
+
+  for (int i = 0; i < db->max_rows; i++) {
+    struct Address *addr = &db->rows[i];
+    addr->name = malloc(db->max_data);
+    addr->email = malloc(db->max_data);
+    if (!addr->name || !addr->email)
+      die(conn, "Memory error for address fields.");
+
+    rc = fread(&addr->id, sizeof(int), 1, conn->file);
+    if (rc != 1)
+      die(conn, "Failed to load address id.");
+
+    rc = fread(&addr->set, sizeof(int), 1, conn->file);
+    if (rc != 1)
+      die(conn, "Failed to load address set.");
+
+    rc = fread(addr->name, db->max_data, 1, conn->file);
+    if (rc != 1)
+      die(conn, "Failed to load address name.");
+
+    rc = fread(addr->email, db->max_data, 1, conn->file);
+    if (rc != 1)
+      die(conn, "Failed to load address email.");
+  }
 }
 
-struct Connection *Database_open(const char *filename, char mode) {
+struct Connection *Database_open(const char *filename, char mode, int max_data,
+                                 int max_rows) {
   struct Connection *conn = malloc(sizeof(struct Connection));
   if (!conn)
     die(conn, "Memory error");
@@ -56,6 +93,21 @@ struct Connection *Database_open(const char *filename, char mode) {
 
   if (mode == 'c') {
     conn->file = fopen(filename, "w");
+    if (!conn->file)
+      die(conn, "Failed to open the file");
+
+    conn->db->max_data = max_data;
+    conn->db->max_rows = max_rows;
+    conn->db->rows = malloc(sizeof(struct Address) * max_rows);
+    if (!conn->db->rows)
+      die(conn, "Memory error for rows.");
+
+    for (int i = 0; i < max_rows; i++) {
+      conn->db->rows[i].name = malloc(max_data);
+      conn->db->rows[i].email = malloc(max_data);
+      if (!conn->db->rows[i].name || !conn->db->rows[i].email)
+        die(conn, "Memory error for address fields.");
+    }
   } else {
     conn->file = fopen(filename, "r+");
 
@@ -74,18 +126,51 @@ void Database_close(struct Connection *conn) {
   if (conn) {
     if (conn->file)
       fclose(conn->file);
-    if (conn->db)
+    if (conn->db) {
+      if (conn->db->rows) {
+        for (int i = 0; i < conn->db->max_rows; i++) {
+          free(conn->db->rows[i].name);
+          free(conn->db->rows[i].email);
+        }
+        free(conn->db->rows);
+      }
       free(conn->db);
+    }
     free(conn);
   }
 }
 
 void Database_write(struct Connection *conn) {
   rewind(conn->file);
+  struct Database *db = conn->db;
 
-  int rc = fwrite(conn->db, sizeof(struct Database), 1, conn->file);
+  int rc = fwrite(&db->max_data, sizeof(int), 1, conn->file);
   if (rc != 1)
-    die(conn, "Failed to write database.");
+    die(conn, "Failed to write max_data.");
+
+  rc = fwrite(&db->max_rows, sizeof(int), 1, conn->file);
+  if (rc != 1)
+    die(conn, "Failed to write max_rows.");
+
+  for (int i = 0; i < db->max_rows; i++) {
+    struct Address *addr = &db->rows[i];
+
+    rc = fwrite(&addr->id, sizeof(int), 1, conn->file);
+    if (rc != 1)
+      die(conn, "Failed to write address id.");
+
+    rc = fwrite(&addr->set, sizeof(int), 1, conn->file);
+    if (rc != 1)
+      die(conn, "Failed to write address set.");
+
+    rc = fwrite(addr->name, db->max_data, 1, conn->file);
+    if (rc != 1)
+      die(conn, "Failed to write address name.");
+
+    rc = fwrite(addr->email, db->max_data, 1, conn->file);
+    if (rc != 1)
+      die(conn, "Failed to write address email.");
+  }
 
   rc = fflush(conn->file);
   if (rc == -1)
@@ -93,13 +178,12 @@ void Database_write(struct Connection *conn) {
 }
 
 void Database_create(struct Connection *conn) {
-  int i = 0;
-
-  for (i = 0; i < MAX_ROWS; i++) {
-    // make a prototype to initialize it
-    struct Address addr = {.id = i, .set = 0};
-    // then just assign it
-    conn->db->rows[i] = addr;
+  for (int i = 0; i < conn->db->max_rows; i++) {
+    struct Address *addr = &conn->db->rows[i];
+    addr->id = i;
+    addr->set = 0;
+    memset(addr->name, 0, conn->db->max_data);
+    memset(addr->email, 0, conn->db->max_data);
   }
 }
 
@@ -110,15 +194,15 @@ void Database_set(struct Connection *conn, int id, const char *name,
     die(conn, "Already set, delete it first");
 
   addr->set = 1;
-  // WARNING: bug, read the "How To Break It" and fix this
-  char *res = strncpy(addr->name, name, MAX_DATA);
-  // demonstrate the strncpy bug
+  char *res = strncpy(addr->name, name, conn->db->max_data - 1);
   if (!res)
     die(conn, "Name copy failed");
+  addr->name[conn->db->max_data - 1] = '\0';
 
-  res = strncpy(addr->email, email, MAX_DATA);
+  res = strncpy(addr->email, email, conn->db->max_data - 1);
   if (!res)
     die(conn, "Email copy failed");
+  addr->email[conn->db->max_data - 1] = '\0';
 }
 
 void Database_get(struct Connection *conn, int id) {
@@ -132,15 +216,16 @@ void Database_get(struct Connection *conn, int id) {
 }
 
 void Database_delete(struct Connection *conn, int id) {
-  struct Address addr = {.id = id, .set = 0};
-  conn->db->rows[id] = addr;
+  struct Address *addr = &conn->db->rows[id];
+  addr->set = 0;
+  memset(addr->name, 0, conn->db->max_data);
+  memset(addr->email, 0, conn->db->max_data);
 }
 
 void Database_list(struct Connection *conn) {
-  int i = 0;
   struct Database *db = conn->db;
 
-  for (i = 0; i < MAX_ROWS; i++) {
+  for (int i = 0; i < db->max_rows; i++) {
     struct Address *cur = &db->rows[i];
 
     if (cur->set) {
@@ -155,12 +240,27 @@ int main(int argc, char *argv[]) {
 
   char *filename = argv[1];
   char action = argv[2][0];
-  struct Connection *conn = Database_open(filename, action);
+  int max_data = 512;
+  int max_rows = 100;
+
+  if (action == 'c') {
+    if (argc < 5)
+      die(NULL, "USAGE: ex17 <dbfile> c <max_data> <max_rows>");
+
+    max_data = atoi(argv[3]);
+    max_rows = atoi(argv[4]);
+
+    if (max_data <= 0 || max_rows <= 0)
+      die(NULL, "max_data and max_rows must be positive");
+  }
+
+  struct Connection *conn = Database_open(filename, action, max_data, max_rows);
   int id = 0;
 
-  if (argc > 3)
+  if (action != 'c' && argc > 3)
     id = atoi(argv[3]);
-  if (id >= MAX_ROWS)
+
+  if (action != 'c' && id >= conn->db->max_rows)
     die(conn, "There's not that many records.");
 
   switch (action) {
