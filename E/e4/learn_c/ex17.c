@@ -187,6 +187,17 @@ void Database_create(struct Connection *conn) {
   }
 }
 
+void Database_find(struct Connection *conn, char *name) {
+  for (int i = 0; i < conn->db->max_rows; i++) {
+    struct Address *addr = &conn->db->rows[i];
+    if (addr->set && strcmp(addr->name, name) == 0) {
+      Address_print(addr);
+      return;
+    }
+  }
+  die(conn, "Name not found");
+}
+
 void Database_set(struct Connection *conn, int id, const char *name,
                   const char *email) {
   struct Address *addr = &conn->db->rows[id];
@@ -266,6 +277,14 @@ int main(int argc, char *argv[]) {
   switch (action) {
   case 'c':
     Database_create(conn);
+    Database_write(conn);
+    break;
+  
+  case 'f':
+    if (argc != 4) {
+      die(conn, "Need a name to find");
+    }
+    Database_find(conn, argv[3]);
     Database_write(conn);
     break;
 
