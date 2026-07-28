@@ -1,11 +1,11 @@
 #include <stdio.h>
 
 int main() {
-    int age = 10;
-    int height = 150;
+  int age = 10;
+  int height = 150;
 
-    printf("I am %d years old.\n", age);
-    printf("I am %d inches tall.\n", height);
+  printf("I am %d years old.\n", age);
+  printf("I am %d inches tall.\n", height);
 
-    return 0;
+  return 0;
 }
