@@ -55,3 +55,7 @@ void Print(Stack *target) {
     top = top->prev;
   }
 }
+
+int main() {
+
+}
