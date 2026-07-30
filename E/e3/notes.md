@@ -179,7 +179,7 @@
     ```
     似乎没有必要加`alias`，没有用到很多很复杂的命令，`git`的`alias`在`.gitconfig`中配置了
 
-3. GitHub仓库链接：[dotfiles](https://github.com/Evanescia-Yae/dotfiles)
+3. GitHub仓库链接：[configs](https://github.com/Evanescia-Yae/configs)
 
 ### ssh
 步骤如下：
@@ -198,3 +198,110 @@
 2. `vimgolf`挑战`Column wise pasting`：`11jqa11jd$11k$7a <Esc>pwq9@a21k10@akwhxelqbxk6@b`
 3. 给`vscodium`配置了`clangd`扩展，可正常工作
 4. 给`vscodium`安装了`Prettier`, `CodeSnap`, `indent-rainbow`扩展
+
+# Lecture 4
+1. 已有一定的`git`使用经验
+2. 练习结果如下：
+    1. 运行命令`git log --graph --decorate --format=medium --date=format-local:'%Y-%m-%d %H:%M:%S' --all`(设置alias成`git lg`)得到`missing-semester`的version history(部分)如下所示：
+        ```
+        *   commit 853e0ea91885a1a7e0843b2e26e8ccb85a8155a6 (HEAD -> master, origin/master, origin/HEAD)
+        |\  Merge: adaebe3 2df4a16
+        | | Author: Anish Athalye <me@anishathalye.com>
+        | | Date:   2026-07-19 23:04:15
+        | |
+        | |     Merge branch 'tufailrizvi-debug/fixing_typo'
+        | |
+        | * commit 2df4a16c3cedc2c4448e0e7f5bd315f818bc8202
+        |/  Author: tufail rizvi <tufail.rizvi@10xengineers.ai>
+        |   Date:   2026-07-16 19:12:44
+        |
+        |       Fix typos in SSH-related documentation
+        |
+        *   commit adaebe333b3513437dca4d411a1aa70f4feb815b
+        |\  Merge: 575bf9f de7ac78
+        | | Author: Anish Athalye <me@anishathalye.com>
+        | | Date:   2026-07-07 12:12:51
+        | |
+        | |     Merge branch 'ariuxklc/master'
+        | |
+        | * commit de7ac782d24a6c74e2976c1c063a99091aab54a1
+        |/  Author: ariuxklc <ariuxklc@gmail.com>
+        |   Date:   2026-07-06 15:48:33
+        |
+        |       Add Mongolian translation link
+        |
+        ```
+
+    2. 运行命令`git lg README.md`(已设置alias)得到输出如下：
+        ```
+        ❯ git lg README.md
+        * commit 49f676cc3a754529ceff846dc68d529feb747cc6
+        | Author: Anish Athalye <me@anishathalye.com>
+        | Date:   2026-04-26 02:01:42
+        |
+        |     Tweak text about license
+        ```
+        因此，最后一个修改`README.md`的人是Anish Athalye
+    3. 使用`git blame _config.yml`输出每一行最后一次修改对应的commit，找到`collections:`对应的commit哈希值是`a88b4eac`，使用`git show a88b4eac`输出commit详细信息，发现commit message是"Redo lectures as a collection"
+3. 运行`git-filter-repo --sensitive-data-removal --invert-paths --path PATH-TO-YOUR-FILE-WITH-SENSITIVE-DATA`从整个历史中移除某个文件。命令比较简单，也不需要做其他操作，只是远端有clone的话会更麻烦一些。
+4. 运行`git stash`之后`git log`的输出如下：
+    ```
+    *   commit cb955f8e480b20c536ed20fe6ba5fe19f44c6e20 (refs/stash)
+    |\  Merge: e6c1efa 9e1791f
+    | | Author: cgy <guanyuchen.cs@gmail.com>
+    | | Date:   2026-07-30 10:23:59
+    | |
+    | |     WIP on master: e6c1efa Merge branch 'tufailrizvi-debug/fixing_typo'
+    | |
+    | * commit 9e1791ffb7915ec3b03cb8a7c49c443c1e25c282
+    |/  Author: cgy <guanyuchen.cs@gmail.com>
+    |   Date:   2026-07-30 10:23:59
+    |
+    |       index on master: e6c1efa Merge branch 'tufailrizvi-debug/fixing_typo'
+    |
+    *   commit e6c1efa28ffda6c32922d14720b0dc5a7cacac00 (HEAD -> master)
+    |\  Merge: 3cbe9b9 ec2808b
+    | | Author: Anish Athalye <me@anishathalye.com>
+    | | Date:   2026-07-19 23:04:15
+    | |
+    | |     Merge branch 'tufailrizvi-debug/fixing_typo'
+    | |
+    | * commit ec2808bc558a9bb26448bf6503d162db5060b013
+    |/  Author: tufail rizvi <tufail.rizvi@10xengineers.ai>
+    |   Date:   2026-07-16 19:12:44
+    |
+    |       Fix typos in SSH-related documentation
+    ```
+    可见刚刚运行`git stash`时尚未提交的更改已经被保存到两个特殊的commits，然后用一个`refs/stash`指针指向它。此时运行`git stash pop`之后，原本stash的修改被恢复到当前工作区了。这很适合用于开发进度需要被暂时中断的情境，因为它可以保存当前进度并且在之后随时恢复。
+5. 已完成aliases的配置，并将`config`保存到`configs`仓库
+6. 已完成全局ignore的配置并将`ignore`保存到`configs`仓库
+7. 暂未找到typo
+8. 已按照步骤完成合并分支练习，`git log`输出如下：
+    ```
+    *   commit 851b4b7455d1665b27f5e9cb8c4784a32081fd8e (HEAD -> main)
+    |\  Merge: d0395bd 4aad3c2
+    | | Author: cgy <guanyuchen.cs@gmail.com>
+    | | Date:   2026-07-30 11:54:12
+    | |
+    | |     Merge branch 'sweet'
+    | |
+    | |     bring up two recipes together
+    | |
+    | * commit 4aad3c25be9a2bd2492eadaaa308304ebb5deb73 (sweet)
+    | | Author: cgy <guanyuchen.cs@gmail.com>
+    | | Date:   2026-07-30 11:52:01
+    | |
+    | |     feat: add sweet recipe
+    | |
+    * | commit d0395bd556d0829183ba16ffc8fc8c0a6feededf (salty)
+    |/  Author: cgy <guanyuchen.cs@gmail.com>
+    |   Date:   2026-07-30 11:50:37
+    |
+    |       feat: add salty recipe
+    |
+    * commit cb27f1cf5e10ea608f3c753388fe3fad1c5a7f9c
+    Author: cgy <guanyuchen.cs@gmail.com>
+    Date:   2026-07-30 11:49:16
+
+        feat: add recipe
+    ```
