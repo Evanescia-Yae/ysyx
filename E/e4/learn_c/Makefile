@@ -20,5 +20,13 @@ $(BUILD_DIR)/ex19: ex19.c $(BUILD_DIR)/object.o | $(BUILD_DIR)
 $(BUILD_DIR):
 	mkdir build
 
+TEST_SCRIPTS := $(wildcard ex*_test.sh)
+
+test: $(TEST_SCRIPTS)
+	for script in $(TEST_SCRIPTS); do \
+		echo "Running $$script..."; \
+		./$$script; \
+	done
+
 clean:
 	rm -f $(BUILD_DIR)/*

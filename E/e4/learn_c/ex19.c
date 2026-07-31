@@ -140,11 +140,11 @@ int process_input(Map *game) {
 
   char ch = getchar();
   getchar(); // eat ENTER
-  assert(ch != EOF);
 
   int damage = rand() % 4;
 
   switch (ch) {
+  case 'q':
   case -1:
     printf("Giving up? You suck.\n");
     return 0;
