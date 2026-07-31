@@ -109,10 +109,13 @@ int Map_init(void *self) {
   Room *throne = NEW(Room, "The throne room");
   Room *arena = NEW(Room, "The arena, with the minotaur");
   Room *kitchen = NEW(Room, "Kitchen, you have the knife now");
+  Room *hell = NEW(Room, "The hell, with the devil");
   assert(hall != NULL && throne != NULL && arena != NULL && kitchen != NULL);
+  assert(hell != NULL);
 
   // put the bad guy in the arena
   arena->bad_guy = NEW(Monster, "The evil minotaur");
+  hell->bad_guy = NEW(Monster, "The bad devil");
   assert(arena->bad_guy != NULL);
 
   // setup the map rooms
@@ -123,6 +126,7 @@ int Map_init(void *self) {
   throne->south = hall;
 
   arena->east = throne;
+  arena->west = hell;
   kitchen->west = throne;
 
   // start the map and the character off in the hall
