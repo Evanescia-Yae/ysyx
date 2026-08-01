@@ -1,5 +1,5 @@
 CC := gcc
-CFLAGS=-Wall -Wextra -g
+CFLAGS=-Wall -Wextra -g -D NDEBUG
 BUILD_DIR := build
 
 SRCS := $(filter-out object.c ex19.c ex19_main.c, $(wildcard *.c))
