@@ -2,6 +2,7 @@
 #include "ex22.h"
 
 const char *MY_NAME = "Zed A. Shaw";
+extern double *ratio_ptr;
 
 void scope_demo(int count) {
   log_info("count is: %d", count);
@@ -18,6 +19,11 @@ void scope_demo(int count) {
 
   log_info("count after assign: %d", count);
 }
+
+// void stack_overflow() {
+//   double x[4] = {};
+//   stack_overflow();
+// }
 
 int main(int argc, char *argv[]) {
   // test out THE_AGE accessors
@@ -40,6 +46,7 @@ int main(int argc, char *argv[]) {
   log_info("Ratio at first: %f", update_ratio(2.0));
   log_info("Ratio again: %f", update_ratio(10.0));
   log_info("Ratio once more: %f", update_ratio(300.0));
+  log_info("Try to access ratio: %f", *ratio_ptr);
 
   // test the scope demo
   int count = 4;
@@ -48,5 +55,6 @@ int main(int argc, char *argv[]) {
 
   log_info("count after calling scope_demo: %d", count);
 
+  // stack_overflow();
   return 0;
 }
