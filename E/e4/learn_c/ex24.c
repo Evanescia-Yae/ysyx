@@ -1,4 +1,5 @@
 #include "dbg.h"
+#include <ctype.h>
 #include <stdio.h>
 #include <stdlib.h>
 
@@ -22,20 +23,33 @@ typedef struct Person {
   float income;
 } Person;
 
+void trim_space(char *dst, char *src, int src_len) {
+  int i = 0, j = 0;
+  for (; src[i] != '\0' && i < src_len; i++) {
+    if (!isspace(src[i])) {
+      dst[j] = src[i];
+      j++;
+    }
+  }
+  dst[j] = '\0';
+}
+
 int main(int argc, char *argv[]) {
   Person you = {.age = 0};
   int i = 0;
   char *in = NULL;
+  char tmp[MAX_DATA];
 
   printf("What's your First Name? ");
-  in = fgets(you.first_name, MAX_DATA - 1, stdin);
+  in = fgets(tmp, MAX_DATA - 1, stdin);
   check(in != NULL, "Failed to read first name.");
+  trim_space(you.first_name, tmp, MAX_DATA - 1);
 
   printf("What's your Last Name? ");
-  in = fgets(you.last_name, MAX_DATA - 1, stdin);
+  in = fgets(tmp, MAX_DATA - 1, stdin);
   check(in != NULL, "Failed to read last name.");
+  trim_space(you.last_name, tmp, MAX_DATA - 1);
 
-  char tmp[MAX_DATA];
   printf("How old are you? ");
   in = fgets(tmp, MAX_DATA - 1, stdin);
   check(in != NULL, "Failed to read age.");
@@ -66,8 +80,8 @@ int main(int argc, char *argv[]) {
 
   printf("----- RESULTS -----\n");
 
-  printf("First Name: %s", you.first_name);
-  printf("Last Name: %s", you.last_name);
+  printf("First Name: %s\n", you.first_name);
+  printf("Last Name: %s\n", you.last_name);
   printf("Age: %d\n", you.age);
   printf("Eyes: %s\n", EYE_COLOR_NAMES[you.eyes]);
   printf("Income: %f\n", you.income);
