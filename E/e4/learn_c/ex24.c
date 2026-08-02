@@ -1,5 +1,6 @@
 #include "dbg.h"
 #include <stdio.h>
+#include <stdlib.h>
 
 #define MAX_DATA 100
 
@@ -34,9 +35,12 @@ int main(int argc, char *argv[]) {
   in = fgets(you.last_name, MAX_DATA - 1, stdin);
   check(in != NULL, "Failed to read last name.");
 
+  char tmp[MAX_DATA];
   printf("How old are you? ");
-  int rc = fscanf(stdin, "%d", &you.age);
-  check(rc > 0, "You have to enter a number.");
+  in = fgets(tmp, MAX_DATA - 1, stdin);
+  check(in != NULL, "Failed to read age.");
+  you.age = atoi(tmp);
+  check(you.age > 0, "You have to enter a valid number.");
 
   printf("What color are your eyes:\n");
   for (i = 0; i <= OTHER_EYES; i++) {
@@ -45,16 +49,20 @@ int main(int argc, char *argv[]) {
   printf("> ");
 
   int eyes = -1;
-  rc = fscanf(stdin, "%d", &eyes);
-  check(rc > 0, "You have to enter a number.");
+  in = fgets(tmp, MAX_DATA - 1, stdin);
+  check(in != NULL, "Failed to read your option.");
+  eyes = atoi(tmp);
+  check(eyes > 0, "You have to enter a valid number.");
 
   you.eyes = eyes - 1;
   check(you.eyes <= OTHER_EYES && you.eyes >= 0,
         "Do it right, that's not an option.");
 
   printf("How much do you make an hour? ");
-  rc = fscanf(stdin, "%f", &you.income);
-  check(rc > 0, "Enter a floating point number.");
+  in = fgets(tmp, MAX_DATA - 1, stdin);
+  check(in != NULL, "Failed to read your income.");
+  you.income = atof(tmp);
+  check(you.income > 0, "You have to enter a valid number.");
 
   printf("----- RESULTS -----\n");
 
