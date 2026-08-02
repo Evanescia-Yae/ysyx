@@ -1,25 +1,23 @@
-CC := gcc
-CFLAGS=-Wall -Wextra -g -D NDEBUG
+CC := clang
+CFLAGS = -Wall -g -D NDEBUG
 BUILD_DIR := build
 
-SRCS := $(filter-out object.c ex19.c ex19_main.c, $(wildcard *.c))
+SPTARGETS := ex19
+OBJSRCS := object.c $(wildcard ex19*.c)
+OBJTARGETS := $(patsubst %.c, $(BUILD_DIR)/%.o, $(OBJSRCS))
+SRCS := $(filter-out $(OBJSRCS), $(wildcard *.c))
+DRTARGETS := $(patsubst %.c, %, $(SRCS))
 
-TARGETS := $(patsubst %.c, $(BUILD_DIR)/%, $(SRCS))
+all: $(addprefix $(BUILD_DIR)/, $(DRTARGETS) $(SPTARGETS))
 
-all: $(TARGETS) $(BUILD_DIR)/ex19
+$(BUILD_DIR)/ex19: $(addprefix $(BUILD_DIR)/, ex19_main.o ex19.o object.o) | $(BUILD_DIR)
+	$(CC) $^ -o $@
+
+$(BUILD_DIR)/%.o: %.c | $(BUILD_DIR)
+	$(CC) $(CFLAGS) -c $< -o $@
 
 $(BUILD_DIR)/%: %.c | $(BUILD_DIR)
 	$(CC) $(CFLAGS) $< -o $@
-
-$(BUILD_DIR)/object.o: object.c object.h | $(BUILD_DIR)
-	$(CC) $(CFLAGS) -c $< -o $@
-
-$(BUILD_DIR)/ex19: ex19_main.c $(BUILD_DIR)/object.o $(BUILD_DIR)/ex19.o | $(BUILD_DIR)
-	$(CC) $(CFLAGS) -c ex19_main.c -o $(BUILD_DIR)/ex19_main.o
-	$(CC) $(BUILD_DIR)/ex19_main.o $(BUILD_DIR)/ex19.o $(BUILD_DIR)/object.o -o $(BUILD_DIR)/ex19
-
-$(BUILD_DIR)/ex19.o: ex19.c ex19.h | $(BUILD_DIR)
-	$(CC) $(CFLAGS) -c ex19.c -o $(BUILD_DIR)/ex19.o
 
 $(BUILD_DIR):
 	mkdir build
