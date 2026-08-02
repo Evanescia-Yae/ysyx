@@ -23,7 +23,7 @@ int main() {
   print(intptr_t);
   printf("INT_FAST16_MAX: %ld\n", INT_FAST16_MAX);
   printf("UINT_FAST16_MAX: %lu\n", UINT_FAST16_MAX);
-  printf("INT_LEAST16_MIN: %ld\n", INT_LEAST16_MIN);
-  printf("UINT_LEAST16_MAX: %lu\n", UINT_LEAST16_MAX);
+  printf("INT_LEAST16_MIN: %d\n", INT_LEAST16_MIN);
+  printf("UINT_LEAST16_MAX: %u\n", UINT_LEAST16_MAX);
   printf("PTRDIFF_MAX: %ld\n", PTRDIFF_MAX);
 }
