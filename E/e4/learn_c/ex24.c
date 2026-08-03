@@ -34,6 +34,21 @@ void trim_space(char *dst, char *src, int src_len) {
   dst[j] = '\0';
 }
 
+int read_file(char *name, char *buf, int max_len) {
+  FILE *file = freopen(name, "r", stdin);
+  check(file != NULL, "Failed to open file.");
+  int i;
+  for (i = 0; i < max_len; i++) {
+    if (scanf("%c", buf + i) != 1) {
+      break;
+    }
+  }
+  buf[i] = '\0';
+  return 0;
+error:
+  return -1;
+}
+
 int main(int argc, char *argv[]) {
   Person you = {.age = 0};
   int i = 0;
@@ -86,6 +101,10 @@ int main(int argc, char *argv[]) {
   printf("Eyes: %s\n", EYE_COLOR_NAMES[you.eyes]);
   printf("Income: %f\n", you.income);
 
+  char buf[MAX_DATA];
+  if (read_file("ex1.c", buf, MAX_DATA - 1) != -1) {
+    printf("%s\n", buf);
+  }
   return 0;
 
 error:
