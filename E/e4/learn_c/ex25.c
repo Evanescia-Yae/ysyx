@@ -9,8 +9,15 @@ int read_string(char **out_string, int max_buffer) {
   *out_string = calloc(1, max_buffer + 1);
   check_mem(*out_string);
 
-  char *result = fgets(*out_string, max_buffer, stdin);
-  check(result != NULL, "Input error.");
+  int i;
+  for (i = 0; i < max_buffer; i++) {
+    char tmp = fgetc(stdin);
+    if (tmp == '\0' || tmp == '\n') {
+      break;
+    }
+    *(*out_string + i) = tmp;
+  }
+  *(*out_string + i) = '\0';
 
   return 0;
 
@@ -114,9 +121,9 @@ int main(int argc, char *argv[]) {
   rc = read_scan("%d", &age);
 
   printf("---- RESULTS ----\n");
-  printf("First Name: %s", first_name);
+  printf("First Name: %s\n", first_name);
   printf("Initial: '%c'\n", initial);
-  printf("Last Name: %s", last_name);
+  printf("Last Name: %s\n", last_name);
   printf("Age: %d\n", age);
 
   free(first_name);
