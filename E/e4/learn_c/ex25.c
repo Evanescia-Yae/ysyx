@@ -99,32 +99,95 @@ error:
   return -1;
 }
 
+void print_string(char *out_string, int max_buffer) {
+  int i;
+  for (i = 0; out_string[i] != '\0' && i < max_buffer; i++) {
+    fputc(out_string[i], stdout);
+  }
+}
+
+void print_int(int out_int) {
+  if (out_int == 0) {
+    return;
+  }
+  if (out_int < 10) {
+    if (out_int < 0) {
+      fputc('-', stdout);
+    }
+    fputc(out_int + '0', stdout);
+    return;
+  }
+  print_int(out_int / 10);
+  fputc(out_int % 10 + '0', stdout);
+}
+
+int print(const char *fmt, ...) {
+  int out_int = 0;
+  char out_char = ' ';
+  char *out_string = NULL;
+  va_list argp;
+  va_start(argp, fmt);
+
+  for (int i = 0; fmt[i] != '\0'; i++) {
+    if (fmt[i] == '%') {
+      i++;
+      switch (fmt[i]) {
+      case '\0':
+        sentinel("Invalid format, you ended with a %%");
+        break;
+      case 'd':
+        out_int = va_arg(argp, int);
+        print_int(out_int);
+        break;
+      case 'c':
+        out_char = (char)va_arg(argp, int);
+        fputc(out_char, stdout);
+        break;
+      case 's':
+        out_string = va_arg(argp, char *);
+        print_string(out_string, MAX_DATA);
+        break;
+      default:
+        sentinel("Invalid format");
+      }
+      check(!feof(stdin) && !ferror(stdin), "Input error.");
+    } else {
+      fputc(fmt[i], stdout);
+    }
+  }
+  va_end(argp);
+  return 0;
+error:
+  va_end(argp);
+  return -1;
+}
+
 int main(int argc, char *argv[]) {
   char *first_name = NULL;
   char initial = ' ';
   char *last_name = NULL;
   int age = 0;
 
-  printf("What's your first name? ");
+  print("What's your first name? ");
   int rc = read_scan("%s", MAX_DATA, &first_name);
   check(rc == 0, "Failed first name.");
 
-  printf("What's your initial? ");
+  print("What's your initial? ");
   rc = read_scan("%c\n", &initial);
   check(rc == 0, "Failed initial.");
 
-  printf("What's your last name? ");
+  print("What's your last name? ");
   rc = read_scan("%s", MAX_DATA, &last_name);
   check(rc == 0, "Failed last name.");
 
-  printf("How old are you? ");
+  print("How old are you? ");
   rc = read_scan("%d", &age);
 
-  printf("---- RESULTS ----\n");
-  printf("First Name: %s\n", first_name);
-  printf("Initial: '%c'\n", initial);
-  printf("Last Name: %s\n", last_name);
-  printf("Age: %d\n", age);
+  print("---- RESULTS ----\n");
+  print("First Name: %s\n", first_name);
+  print("Initial: '%c'\n", initial);
+  print("Last Name: %s\n", last_name);
+  print("Age: %d\n", age);
 
   free(first_name);
   free(last_name);
