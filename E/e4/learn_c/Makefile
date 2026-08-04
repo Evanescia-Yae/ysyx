@@ -8,6 +8,8 @@ OBJTARGETS := $(patsubst %.c, $(BUILD_DIR)/%.o, $(OBJSRCS))
 SRCS := $(filter-out $(OBJSRCS), $(wildcard *.c))
 DRTARGETS := $(patsubst %.c, %, $(SRCS))
 
+.PHONY: all test clean
+
 all: $(addprefix $(BUILD_DIR)/, $(DRTARGETS) $(SPTARGETS))
 
 $(BUILD_DIR)/ex19: $(addprefix $(BUILD_DIR)/, ex19_main.o ex19.o object.o) | $(BUILD_DIR)
