@@ -3,9 +3,11 @@ set -e
 
 # Clean up previous test database
 rm -f dbfile
+rm -f dbfile2
 rm -f dbfile3
 
 build/ex17 dbfile c 50 50
+build/ex17 dbfile2 c 100 10
 build/ex17 dbfile3 c 10 5  # max_data=10
 
 assert_equal() {
@@ -112,8 +114,6 @@ test_persistence() {
 
 test_dynamic_size() {
   # Test creating database with custom sizes
-  rm -f dbfile2
-  build/ex17 dbfile2 c 100 10
   build/ex17 dbfile2 s 0 "Test" "test@example.com"
   output=$(build/ex17 dbfile2 g 0)
   assert_equal "0 Test test@example.com" "$output" "Dynamic size database"
