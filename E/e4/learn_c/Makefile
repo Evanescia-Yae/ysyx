@@ -4,33 +4,33 @@ BUILD_DIR := build
 
 SPTARGETS := ex19 ex22 ex29 ex29_lib.so
 OBJSRCS := object.c $(wildcard ex19*.c ex22*.c ex29_lib.c)
-OBJTARGETS := $(patsubst %.c, $(BUILD_DIR)/%.o, $(OBJSRCS))
+OBJTARGETS := $(patsubst %.c, build/%.o, $(OBJSRCS))
 SRCS := $(filter-out $(OBJSRCS), $(wildcard *.c))
 DRTARGETS := $(patsubst %.c, %, $(SRCS))
 
 .PHONY: all test clean
 
-all: $(addprefix $(BUILD_DIR)/, $(DRTARGETS) $(SPTARGETS))
+all: $(addprefix build/, $(DRTARGETS) $(SPTARGETS))
 
-$(BUILD_DIR)/ex19: $(addprefix $(BUILD_DIR)/, ex19_main.o ex19.o object.o) | $(BUILD_DIR)
+build/ex19: $(addprefix build/, ex19_main.o ex19.o object.o) | build
 	$(CC) $^ -o $@
 
-$(BUILD_DIR)/ex22: $(addprefix $(BUILD_DIR)/, ex22_main.o ex22.o) | $(BUILD_DIR)
+build/ex22: $(addprefix build/, ex22_main.o ex22.o) | build
 	$(CC) $^ -o $@
 
-$(BUILD_DIR)/ex29_lib.so: $(BUILD_DIR)/ex29_lib.o | $(BUILD_DIR)
+build/ex29_lib.so: build/ex29_lib.o | build
 	$(CC) -shared -o $@ $<
 
-$(BUILD_DIR)/ex29: ex29.c | $(BUILD_DIR)
+build/ex29: ex29.c | build
 	$(CC) $^ -ldl -o $@
 
-$(BUILD_DIR)/%.o: %.c | $(BUILD_DIR)
+build/%.o: %.c | build
 	$(CC) $(CFLAGS) -c $< -o $@
 
-$(BUILD_DIR)/%: %.c | $(BUILD_DIR)
+build/%: %.c | build
 	$(CC) $(CFLAGS) $< -o $@
 
-$(BUILD_DIR):
+build:
 	mkdir build
 
 TEST_SCRIPTS := $(wildcard ex*_test.sh)
@@ -42,4 +42,4 @@ test: $(TEST_SCRIPTS)
 	done
 
 clean:
-	rm -f $(BUILD_DIR)/*
+	rm -f build/*
