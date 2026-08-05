@@ -1,9 +1,22 @@
 #include <lcthw/list.h>
 #include <lcthw/dbg.h>
 
+int List_is_valid(List *list) {
+  if (!list) {
+    return 0;
+  }
+  if (list->count < 0) {
+    return 0;
+  }
+  if (list->count > 0 && !list->first) {
+    return 0;
+  }
+  return 1;
+}
 List *List_create() { return calloc(1, sizeof(List)); }
 
 void List_destroy(List *list) {
+  check(List_is_valid(list), "List is not valid.");
   LIST_FOREACH(list, first, next, cur) {
     if (cur->prev) {
       free(cur->prev);
@@ -12,13 +25,19 @@ void List_destroy(List *list) {
 
   free(list->last);
   free(list);
+error:
+  return;
 }
 
 void List_clear(List *list) {
+  check(List_is_valid(list), "List is not valid.");
   LIST_FOREACH(list, first, next, cur) { free(cur->value); }
+error:
+  return;
 }
 
 void List_clear_destroy(List *list) {
+  check(List_is_valid(list), "List is not valid.");
   LIST_FOREACH(list, first, next, cur) {
     free(cur->value);
     if (cur->prev) {
@@ -28,9 +47,12 @@ void List_clear_destroy(List *list) {
   }
   free(list->last);
   free(list);
+error:
+  return;
 }
 
 void List_push(List *list, void *value) {
+  check(List_is_valid(list), "List is not valid.");
   ListNode *node = calloc(1, sizeof(ListNode));
   check_mem(node);
 
@@ -52,11 +74,15 @@ error:
 }
 
 void *List_pop(List *list) {
+  check(List_is_valid(list), "List is not valid.");
   ListNode *node = list->last;
   return node != NULL ? List_remove(list, node) : NULL;
+error:
+  return NULL;
 }
 
 void List_unshift(List *list, void *value) {
+  check(List_is_valid(list), "List is not valid.");
   ListNode *node = calloc(1, sizeof(ListNode));
   check_mem(node);
 
@@ -78,11 +104,15 @@ error:
 }
 
 void *List_shift(List *list) {
+  check(List_is_valid(list), "List is not valid.");
   ListNode *node = list->first;
   return node != NULL ? List_remove(list, node) : NULL;
+error:
+  return NULL;
 }
 
 void *List_remove(List *list, ListNode *node) {
+  check(List_is_valid(list), "List is not valid.");
   void *result = NULL;
 
   check(list->first && list->last, "List is empty.");
