@@ -1,5 +1,6 @@
-#include <lcthw/list.h>
 #include <lcthw/dbg.h>
+#include <lcthw/list.h>
+#include <string.h>
 
 int List_is_valid(List *list) {
   if (!list) {
@@ -16,7 +17,7 @@ int List_is_valid(List *list) {
 List *List_create() { return calloc(1, sizeof(List)); }
 
 void List_destroy(List *list) {
-  check(List_is_valid(list), "List is not valid.");
+  check(List_is_valid(list), "List is invalid.");
   LIST_FOREACH(list, first, next, cur) {
     if (cur->prev) {
       free(cur->prev);
@@ -30,14 +31,14 @@ error:
 }
 
 void List_clear(List *list) {
-  check(List_is_valid(list), "List is not valid.");
+  check(List_is_valid(list), "List is invalid.");
   LIST_FOREACH(list, first, next, cur) { free(cur->value); }
 error:
   return;
 }
 
 void List_clear_destroy(List *list) {
-  check(List_is_valid(list), "List is not valid.");
+  check(List_is_valid(list), "List is invalid.");
   LIST_FOREACH(list, first, next, cur) {
     free(cur->value);
     if (cur->prev) {
@@ -52,7 +53,7 @@ error:
 }
 
 void List_push(List *list, void *value) {
-  check(List_is_valid(list), "List is not valid.");
+  check(List_is_valid(list), "List is invalid.");
   ListNode *node = calloc(1, sizeof(ListNode));
   check_mem(node);
 
@@ -74,7 +75,7 @@ error:
 }
 
 void *List_pop(List *list) {
-  check(List_is_valid(list), "List is not valid.");
+  check(List_is_valid(list), "List is invalid.");
   ListNode *node = list->last;
   return node != NULL ? List_remove(list, node) : NULL;
 error:
@@ -82,7 +83,7 @@ error:
 }
 
 void List_unshift(List *list, void *value) {
-  check(List_is_valid(list), "List is not valid.");
+  check(List_is_valid(list), "List is invalid.");
   ListNode *node = calloc(1, sizeof(ListNode));
   check_mem(node);
 
@@ -104,7 +105,7 @@ error:
 }
 
 void *List_shift(List *list) {
-  check(List_is_valid(list), "List is not valid.");
+  check(List_is_valid(list), "List is invalid.");
   ListNode *node = list->first;
   return node != NULL ? List_remove(list, node) : NULL;
 error:
@@ -112,7 +113,7 @@ error:
 }
 
 void *List_remove(List *list, ListNode *node) {
-  check(List_is_valid(list), "List is not valid.");
+  check(List_is_valid(list), "List is invalid.");
   void *result = NULL;
 
   check(list->first && list->last, "List is empty.");
@@ -143,4 +144,53 @@ void *List_remove(List *list, ListNode *node) {
 
 error:
   return result;
+}
+
+int List_equal(List *list1, List *list2) {
+  check(List_is_valid(list1) && List_is_valid(list2), "List is invalid");
+  ListNode *cur2 = list2->first;
+  LIST_FOREACH(list1, first, next, cur1) {
+    if (cur1->value != cur2->value) {
+      return 0;
+    }
+    cur2 = cur2->next;
+  }
+  return 1;
+error:
+  return 0;
+}
+
+List *List_copy(List *list) {
+  check(List_is_valid(list), "List is invalid.");
+  List *res = List_create();
+  LIST_FOREACH(list, first, next, cur) {
+    if (cur) {
+      List_push(res, cur->value);
+    }
+  }
+  return res;
+error:
+  return NULL;
+}
+
+List *List_from_array(void **array, int max_len) {
+  List *res = List_create();
+  for (int i = 0; i < max_len; i++) {
+    List_push(res, array[i]);
+  }
+  return res;
+}
+
+List *List_concat(List *list1, List *list2) {
+  check(List_is_valid(list1) && List_is_valid(list2), "List is invalid.");
+  List *res = List_create();
+  {
+    LIST_FOREACH(list1, first, next, cur1) { List_push(res, cur1->value); }
+  }
+  {
+    LIST_FOREACH(list2, first, next, cur2) { List_push(res, cur2->value); }
+  }
+  return res;
+error:
+  return NULL;
 }

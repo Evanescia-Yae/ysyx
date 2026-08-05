@@ -84,6 +84,30 @@ char *test_shift() {
   return NULL;
 }
 
+char *test_copy() {
+  mu_assert(List_count(list) != 0, "Wrong count before copy.");
+
+  List *new = List_copy(list);
+  mu_assert(List_equal(list, new) == 1, "Wrong copy result.");
+
+  return NULL;
+}
+
+char *test_concat() {
+  void *array1[3] = {test1, test2, test3};
+  void *array2[3] = {test3, test2, test1};
+  List *list1 = List_from_array(array1, 3);
+  List *list2 = List_from_array(array2, 3);
+  
+  void *array3[6] = {test1, test2, test3, test3, test2, test1};
+  List *expected = List_from_array(array3, 6);
+  List *res = List_concat(list1, list2);
+
+  mu_assert(List_equal(res, expected), "Wrong concat result.");
+
+  return NULL;
+}
+
 char *all_tests() {
   mu_suite_start();
 
@@ -93,6 +117,8 @@ char *all_tests() {
   mu_run_test(test_remove);
   mu_run_test(test_shift);
   mu_run_test(test_destroy);
+  mu_run_test(test_copy);
+  mu_run_test(test_concat);
 
   return NULL;
 }

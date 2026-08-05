@@ -33,6 +33,10 @@ void List_unshift(List *list, void *value);
 void *List_shift(List *list);
 
 void *List_remove(List *list, ListNode *node);
+int List_equal(List *list1, List *list2);
+List *List_copy(List *list);
+List *List_from_array(void **array, int max_len);
+List *List_concat(List *list1, List *list2);
 
 #define LIST_FOREACH(L, S, M, V)                                               \
   ListNode *_node = NULL;                                                      \
