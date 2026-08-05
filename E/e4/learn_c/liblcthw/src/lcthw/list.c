@@ -232,3 +232,12 @@ List **List_split(List *list) {
 error:
   return NULL;
 }
+
+int List_len(List *list) {
+  check(List_is_valid(list), "List is invalid.");
+  int count = 0;
+  LIST_FOREACH(list, first, next, cur) { count++; }
+  return count;
+error:
+  return -1;
+}
