@@ -74,6 +74,28 @@ error:
   return;
 }
 
+void List_push_head(List *list, void *value) {
+  check(List_is_valid(list), "List is invalid.");
+  ListNode *node = calloc(1, sizeof(ListNode));
+  check_mem(node);
+
+  node->value = value;
+
+  if (list->first == NULL) {
+    list->first = node;
+    list->last = node;
+  } else {
+    node->next = list->first;
+    list->first->prev = node;
+    list->first = node;
+  }
+
+  list->count++;
+
+error:
+  return;
+}
+
 void *List_pop(List *list) {
   check(List_is_valid(list), "List is invalid.");
   ListNode *node = list->last;
@@ -189,6 +211,22 @@ List *List_concat(List *list1, List *list2) {
   }
   {
     LIST_FOREACH(list2, first, next, cur2) { List_push(res, cur2->value); }
+  }
+  return res;
+error:
+  return NULL;
+}
+
+List **List_split(List *list) {
+  check(List_is_valid(list), "List is invalid.");
+  List **res = calloc(2, sizeof(List *));
+  res[0] = List_create();
+  res[1] = List_create();
+  ListNode *head = list->first;
+  ListNode *tail = list->last;
+  for (; head != tail; head = head->next, tail = tail->prev) {
+    List_push_head(res[0], head->value);
+    List_push(res[1], tail->value);
   }
   return res;
 error:
