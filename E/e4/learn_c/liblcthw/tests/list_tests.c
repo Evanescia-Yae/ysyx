@@ -85,6 +85,8 @@ char *test_shift() {
 }
 
 char *test_copy() {
+  void *array[3] = {test1, test2, test3};
+  list = List_from_array(array, 3);
   mu_assert(List_count(list) != 0, "Wrong count before copy.");
 
   List *new = List_copy(list);
