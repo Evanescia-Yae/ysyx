@@ -38,7 +38,7 @@ int List_equal(List *list1, List *list2);
 List *List_copy(List *list);
 List *List_from_array(void **array, int max_len);
 List *List_concat(List *list1, List *list2);
-List **List_split(List *list);
+ListNode **List_split(List *list);
 int List_len(List *list);
 
 #define LIST_FOREACH(L, S, M, V)                                               \

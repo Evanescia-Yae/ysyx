@@ -41,20 +41,24 @@ List *List_merge_sort(List *list, List_compare func) {
   check(List_is_valid(list) && func != NULL, "Invalid argument.");
   List *res = List_create();
 
-  if (list->count == 1) {
-    List_push(res, list->first->value);
-    return res;
-  } else if (list->count == 0) {
+  ListNode *start = list->first;
+  ListNode *end = list->last;
+  if (start == end) {
     return res;
   }
 
-  List **splitted = List_split(list);
-  List *left = List_merge_sort(splitted[0], func);
-  List *right = List_merge_sort(splitted[1], func);
+  ListNode **splitted = List_split(list);
+  List left = {.count = (list->count + 1) / 2,
+               .first = list->first,
+               .last = splitted[0]};
+  List right = {
+      .count = list->count / 2, .first = splitted[1], .last = list->last};
 
-  ListNode *cur1 = left->first;
-  ListNode *cur2 = right->first;
+  List *left_sorted = List_merge_sort(&left, func);
+  List *right_sorted = List_merge_sort(&right, func);
 
+  ListNode *cur1 = left_sorted->first;
+  ListNode *cur2 = right_sorted->first;
   for (; cur1 || cur2;) {
     if (cur1 && cur2) {
       void *value1 = cur1->value;
@@ -77,11 +81,9 @@ List *List_merge_sort(List *list, List_compare func) {
       cur2 = cur2->next;
     }
   }
-  List_destroy(splitted[0]);
-  List_destroy(splitted[1]);
+  List_destroy(left_sorted);
+  List_destroy(right_sorted);
   free(splitted);
-  List_destroy(left);
-  List_destroy(right);
   return res;
 error:
   return NULL;

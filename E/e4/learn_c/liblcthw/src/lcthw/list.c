@@ -217,24 +217,22 @@ error:
   return NULL;
 }
 
-List **List_split(List *list) {
+ListNode **List_split(List *list) {
   check(List_is_valid(list), "List is invalid.");
-  List **res = calloc(2, sizeof(List *));
-  res[0] = List_create();
-  res[1] = List_create();
+  ListNode **res = calloc(2, sizeof(List *));
   ListNode *head = list->first;
   ListNode *tail = list->last;
   int is_move_head = 1;
-  for (; head != tail;) {
+  for (; head->next != tail;) {
     if (is_move_head) {
-      List_push_head(res[0], head->value);
       head = head->next;
     } else {
-      List_push(res[1], tail->value);
       tail = tail->prev;
     }
     is_move_head = !is_move_head;
   }
+  res[0] = head;
+  res[1] = tail;
   return res;
 error:
   return NULL;
