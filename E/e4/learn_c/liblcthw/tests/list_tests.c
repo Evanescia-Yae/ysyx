@@ -107,6 +107,9 @@ char *test_concat() {
 
   mu_assert(List_equal(res, expected), "Wrong concat result.");
 
+  List_destroy(list1);
+  List_destroy(list2);
+  List_destroy(expected);
   return NULL;
 }
 
