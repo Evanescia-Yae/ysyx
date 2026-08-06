@@ -17,6 +17,7 @@ typedef struct List {
   ListNode *last;
 } List;
 
+int List_is_valid(List *list);
 List *List_create();
 void List_destroy(List *list);
 void List_clear(List *list);

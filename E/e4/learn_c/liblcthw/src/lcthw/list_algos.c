@@ -3,7 +3,7 @@
 #include <lcthw/list_algos.h>
 
 int List_bubble_sort(List *list, List_compare func) {
-  check(list != NULL && func != NULL, "Invalid argument.");
+  check(List_is_valid(list) && func != NULL, "Invalid argument.");
   int len = list->count;
   ListNode *i;
   for (int m = 0; m < len - 1; m++) {
@@ -38,11 +38,22 @@ error:
 }
 
 List *List_merge_sort(List *list, List_compare func) {
-  check(list != NULL && func != NULL, "Invalid argument.");
+  check(List_is_valid(list) && func != NULL, "Invalid argument.");
   List *res = List_create();
+
+  if (list->count == 1) {
+    List_push(res, list->first->value);
+    return res;
+  } else if (list->count == 0) {
+    return res;
+  }
+
   List **splitted = List_split(list);
-  ListNode *cur1 = splitted[0]->first;
-  ListNode *cur2 = splitted[1]->first;
+  List *left = List_merge_sort(splitted[0], func);
+  List *right = List_merge_sort(splitted[1], func);
+
+  ListNode *cur1 = left->first;
+  ListNode *cur2 = right->first;
 
   for (; cur1 || cur2;) {
     if (cur1 && cur2) {
@@ -66,6 +77,11 @@ List *List_merge_sort(List *list, List_compare func) {
       cur2 = cur2->next;
     }
   }
+  List_destroy(splitted[0]);
+  List_destroy(splitted[1]);
+  free(splitted);
+  List_destroy(left);
+  List_destroy(right);
   return res;
 error:
   return NULL;

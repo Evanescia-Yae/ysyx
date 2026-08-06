@@ -64,9 +64,15 @@ char *test_merge_sort() {
 
   List *res2 = List_merge_sort(res, (List_compare)strcmp);
   mu_assert(is_sorted(res), "Should still be sorted after merge sort.");
+
+  List *double_words = List_concat(words, words);
+  List *res3 = List_merge_sort(double_words, (List_compare)strcmp);
+  mu_assert(is_sorted(res3), "Double words are not sorted.");
+  List_destroy(res3);
   List_destroy(res2);
   List_destroy(res);
 
+  List_destroy(double_words);
   List_destroy(words);
   return NULL;
 }
