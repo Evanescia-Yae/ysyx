@@ -224,9 +224,16 @@ List **List_split(List *list) {
   res[1] = List_create();
   ListNode *head = list->first;
   ListNode *tail = list->last;
-  for (; head != tail; head = head->next, tail = tail->prev) {
-    List_push_head(res[0], head->value);
-    List_push(res[1], tail->value);
+  int is_move_head = 1;
+  for (; head != tail;) {
+    if (is_move_head) {
+      List_push_head(res[0], head->value);
+      head = head->next;
+    } else {
+      List_push(res[1], tail->value);
+      tail = tail->prev;
+    }
+    is_move_head = !is_move_head;
   }
   return res;
 error:
