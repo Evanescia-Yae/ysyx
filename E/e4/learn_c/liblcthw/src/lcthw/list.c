@@ -233,6 +233,8 @@ ListNode **List_split(List *list) {
   }
   res[0] = head;
   res[1] = tail;
+  head->next = NULL;
+  tail->prev = NULL;
   return res;
 error:
   return NULL;
@@ -245,4 +247,27 @@ int List_len(List *list) {
   return count;
 error:
   return -1;
+}
+
+void List_push_node(List *list, ListNode *node) {
+  if (list->last) {
+    list->last->next = node;
+    node->prev = list->last;
+  } else {
+    list->first = node;
+    node->prev = NULL;
+  }
+  node->next = NULL;
+  list->count++;
+  list->last = node;
+}
+
+void List_print(List *list) {
+  ListNode *cur = list->first;
+  printf("[");
+  while (cur) {
+    printf("%s ", (char *)cur->value);
+    cur = cur->next;
+  }
+  printf("]\n");
 }
