@@ -97,3 +97,26 @@ int List_merge_sort(List *list, List_compare func) {
 error:
   return 1;
 }
+
+int List_insert_sorted(List *list, void *value, List_compare func) {
+  check(List_is_valid(list), "List is invalid.");
+  ListNode *node = calloc(1, sizeof(ListNode));
+  node->value = value;
+  LIST_FOREACH(list, first, next, cur) {
+    if (func(cur->value, value) < 0) {
+      continue;
+    }
+    node->next = cur;
+    if (!cur->prev) {
+      list->first = node;
+    } else {
+      cur->prev->next = node;
+    }
+    cur->prev = node;
+    list->count++;
+    break;
+  }
+  return 0;
+error:
+  return 1;
+}

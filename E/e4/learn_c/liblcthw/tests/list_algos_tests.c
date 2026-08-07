@@ -53,6 +53,10 @@ char *test_bubble_sort() {
   mu_assert(rc == 0, "Bubble sort failed on empty list.");
   mu_assert(is_sorted(words), "Words should be sorted if empty.");
 
+  rc = List_insert_sorted(words, values[0], (List_compare)strcmp);
+  mu_assert(rc == 0, "Insert failed on words.");
+  mu_assert(is_sorted(words), "Should still be sorted after insertion.");
+
   List_destroy(words);
 
   return NULL;
@@ -74,6 +78,10 @@ char *test_merge_sort() {
   rc = List_merge_sort(double_words, (List_compare)strcmp);
   mu_assert(rc == 0, "Merge sort failed on double words.");
   mu_assert(is_sorted(double_words), "Double words are not sorted.");
+
+  rc = List_insert_sorted(words, values[0], (List_compare)strcmp);
+  mu_assert(rc == 0, "Insert failed on words.");
+  mu_assert(is_sorted(words), "Should still be sorted after insertion.");
 
   List_destroy(double_words);
   List_destroy(words);
