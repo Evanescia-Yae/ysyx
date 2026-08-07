@@ -80,16 +80,16 @@ char *test_merge_sort() {
   return NULL;
 }
 
-#define FUZZ_NUM 1000
 #define FUZZ_LEN 50
+size_t fuzz_num = 1000;
 
 char **fuzz_gen() {
   static const char charset[] = "abcdefghijklmnopqrstuvwxyz"
                                 "ABCDEFGHIJKLMNOPQRSTUVWXYZ"
                                 "0123456789";
   static const int size = sizeof(charset) - 1;
-  char **res = calloc(FUZZ_NUM, sizeof(char *));
-  for (int i = 0; i < FUZZ_NUM; i++) {
+  char **res = calloc(fuzz_num, sizeof(char *));
+  for (size_t i = 0; i < fuzz_num; i++) {
     res[i] = calloc(FUZZ_LEN, sizeof(char));
     for (int j = 0; j < FUZZ_LEN - 1; j++) {
       int key = rand() % size;
@@ -110,9 +110,9 @@ struct timediff {
 struct timediff *List_perf_test(char **test_set, sort_algo sort) {
   struct timediff *res = calloc(1, sizeof(struct timediff));
   struct timespec start, end;
-  List *test_list = List_from_array((void **)test_set, FUZZ_NUM);
+  List *test_list = List_from_array((void **)test_set, fuzz_num);
   clock_gettime(CLOCK_MONOTONIC, &start);
-  for (size_t i = 0; i < FUZZ_NUM; i++) {
+  for (size_t i = 0; i < fuzz_num; i++) {
     sort(test_list, (List_compare)strcmp);
   }
   clock_gettime(CLOCK_MONOTONIC, &end);
@@ -128,20 +128,31 @@ struct timediff *List_perf_test(char **test_set, sort_algo sort) {
 
 char *test_perf() {
   setlocale(LC_NUMERIC, "");
-  char **test_set1 = fuzz_gen();
-  char **test_set2 = fuzz_gen();
+  FILE *csv = fopen("perf.csv", "w");
+  if (!csv) {
+    perror("Failed to open csv file.");
+    return NULL;
+  }
+  fprintf(csv, "data_size,bubble,merge\n");
+  size_t fuzz_nums[] = {5, 10, 50, 100, 200, 500, 1000, 2000};
   struct timediff *res1 = NULL;
   struct timediff *res2 = NULL;
+  for (int i = 0; i < 8; i++) {
+    fuzz_num = fuzz_nums[i];
+    char **test_set1 = fuzz_gen();
+    char **test_set2 = fuzz_gen();
 
-  res1 = List_perf_test(test_set1, List_bubble_sort);
-  res2 = List_perf_test(test_set2, List_merge_sort);
+    res1 = List_perf_test(test_set1, List_bubble_sort);
+    res2 = List_perf_test(test_set2, List_merge_sort);
 
-  printf("------------------perf-test--------------------\n");
-  printf("Bubble sort time: %lds %'ldns\n", res1->diff_sec, res1->diff_nsec);
-  printf("Merge sort time: %lds %'ldns\n", res2->diff_sec, res2->diff_nsec);
+    long bubble_us = res1->diff_sec * 1000000 + res1->diff_nsec / 1000;
+    long merge_us = res2->diff_sec * 1000000 + res2->diff_nsec / 1000;
+    fprintf(csv, "%lu,%ld,%ld\n", fuzz_num, bubble_us, merge_us);
+  }
 
   free(res1);
   free(res2);
+  fclose(csv);
   return NULL;
 }
 
