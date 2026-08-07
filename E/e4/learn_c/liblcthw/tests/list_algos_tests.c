@@ -2,7 +2,10 @@
 #include <assert.h>
 #include <lcthw/list.h>
 #include <lcthw/list_algos.h>
+#include <locale.h>
+#include <stddef.h>
 #include <string.h>
+#include <time.h>
 
 char *values[] = {"XXXX", "1234", "abcd", "xjvef", "NDSS"};
 #define NUM_VALUES 5
@@ -77,11 +80,78 @@ char *test_merge_sort() {
   return NULL;
 }
 
+#define FUZZ_NUM 1000
+#define FUZZ_LEN 50
+
+char **fuzz_gen() {
+  static const char charset[] = "abcdefghijklmnopqrstuvwxyz"
+                                "ABCDEFGHIJKLMNOPQRSTUVWXYZ"
+                                "0123456789";
+  static const int size = sizeof(charset) - 1;
+  char **res = calloc(FUZZ_NUM, sizeof(char *));
+  for (int i = 0; i < FUZZ_NUM; i++) {
+    res[i] = calloc(FUZZ_LEN, sizeof(char));
+    for (int j = 0; j < FUZZ_LEN - 1; j++) {
+      int key = rand() % size;
+      res[i][j] = charset[key];
+    }
+    res[i][FUZZ_LEN - 1] = '\0';
+  }
+  return res;
+}
+
+typedef int (*sort_algo)(List *, List_compare);
+
+struct timediff {
+  long diff_sec;
+  long diff_nsec;
+};
+
+struct timediff *List_perf_test(char **test_set, sort_algo sort) {
+  struct timediff *res = calloc(1, sizeof(struct timediff));
+  struct timespec start, end;
+  List *test_list = List_from_array((void **)test_set, FUZZ_NUM);
+  clock_gettime(CLOCK_MONOTONIC, &start);
+  for (size_t i = 0; i < FUZZ_NUM; i++) {
+    sort(test_list, (List_compare)strcmp);
+  }
+  clock_gettime(CLOCK_MONOTONIC, &end);
+
+  res->diff_sec = end.tv_sec - start.tv_sec;
+  res->diff_nsec = end.tv_nsec - start.tv_nsec;
+  if (res->diff_nsec < 0) {
+    res->diff_sec -= 1;
+    res->diff_nsec += 1000000000;
+  }
+  return res;
+}
+
+char *test_perf() {
+  setlocale(LC_NUMERIC, "");
+  char **test_set1 = fuzz_gen();
+  char **test_set2 = fuzz_gen();
+  struct timediff *res1 = NULL;
+  struct timediff *res2 = NULL;
+
+  res1 = List_perf_test(test_set1, List_bubble_sort);
+  res2 = List_perf_test(test_set2, List_merge_sort);
+
+  printf("------------------perf-test--------------------\n");
+  printf("Bubble sort time: %lds %'ldns\n", res1->diff_sec, res1->diff_nsec);
+  printf("Merge sort time: %lds %'ldns\n", res2->diff_sec, res2->diff_nsec);
+
+  free(res1);
+  free(res2);
+  return NULL;
+}
+
 char *all_tests() {
   mu_suite_start();
 
   mu_run_test(test_bubble_sort);
   mu_run_test(test_merge_sort);
+
+  mu_run_test(test_perf);
 
   return NULL;
 }
