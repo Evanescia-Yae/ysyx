@@ -38,15 +38,13 @@ error:
   return 1;
 }
 
-List *List_merge_sort(List *list, List_compare func) {
+int List_merge_sort(List *list, List_compare func) {
   check(List_is_valid(list) && func != NULL, "Invalid argument.");
-  List *res = List_create();
 
   ListNode *start = list->first;
   ListNode *end = list->last;
   if (start == end) {
-    List_push_node(res, start);
-    return res;
+    return 0;
   }
 
   ListNode **splitted = List_split(list);
@@ -59,11 +57,15 @@ List *List_merge_sort(List *list, List_compare func) {
   right->first = splitted[1];
   right->last = list->last;
 
-  List *left_sorted = List_merge_sort(left, func);
-  List *right_sorted = List_merge_sort(right, func);
+  List_merge_sort(left, func);
+  List_merge_sort(right, func);
 
-  ListNode *cur1 = left_sorted->first;
-  ListNode *cur2 = right_sorted->first;
+  list->first = NULL;
+  list->last = NULL;
+  list->count = 0;
+
+  ListNode *cur1 = left->first;
+  ListNode *cur2 = right->first;
   ListNode *next1 = cur1;
   ListNode *next2 = cur2;
   for (; cur1 || cur2; cur1 = next1, cur2 = next2) {
@@ -72,28 +74,26 @@ List *List_merge_sort(List *list, List_compare func) {
       void *value2 = cur2->value;
       if (func(value1, value2) > 0) {
         next2 = cur2->next;
-        List_push_node(res, cur2);
+        List_push_node(list, cur2);
       } else {
         next1 = cur1->next;
-        List_push_node(res, cur1);
+        List_push_node(list, cur1);
       }
       continue;
     }
     if (cur1) {
       next1 = cur1->next;
-      List_push_node(res, cur1);
+      List_push_node(list, cur1);
     }
     if (cur2) {
       next2 = cur2->next;
-      List_push_node(res, cur2);
+      List_push_node(list, cur2);
     }
   }
   free(left);
   free(right);
-  free(left_sorted);
-  free(right_sorted);
   free(splitted);
-  return res;
+  return 0;
 error:
-  return NULL;
+  return 1;
 }

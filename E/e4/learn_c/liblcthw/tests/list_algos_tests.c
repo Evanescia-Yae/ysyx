@@ -60,20 +60,20 @@ char *test_merge_sort() {
   List *double_words = List_concat(words, words);
 
   // should work on a list that needs sorting
-  List *res = List_merge_sort(words, (List_compare)strcmp);
-  mu_assert(is_sorted(res), "Words are not sorted after merge sort.");
+  int rc = List_merge_sort(words, (List_compare)strcmp);
+  mu_assert(rc == 0, "Merge sort failed.");
+  mu_assert(is_sorted(words), "Words are not sorted after merge sort.");
 
-  List *res2 = List_merge_sort(res, (List_compare)strcmp);
-  mu_assert(is_sorted(res2), "Should still be sorted after merge sort.");
+  rc = List_merge_sort(words, (List_compare)strcmp);
+  mu_assert(rc == 0, "Merge sort of already sorted failed.");
+  mu_assert(is_sorted(words), "Should still be sorted after merge sort.");
 
-  List *res3 = List_merge_sort(double_words, (List_compare)strcmp);
-  mu_assert(is_sorted(res3), "Double words are not sorted.");
+  rc = List_merge_sort(double_words, (List_compare)strcmp);
+  mu_assert(rc == 0, "Merge sort failed on double words.");
+  mu_assert(is_sorted(double_words), "Double words are not sorted.");
 
-  List_destroy(res3);
-  List_destroy(res2);
-  free(words);
-  free(double_words);
-  free(res);
+  List_destroy(double_words);
+  List_destroy(words);
   return NULL;
 }
 
